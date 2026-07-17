@@ -1,0 +1,102 @@
+#!/bin/bash
+set -euo pipefail
+exec > /var/log/user-data.log 2>&1
+
+echo "=== GPU worker bootstrap starting ==="
+
+# The Deep Learning AMI already has NVIDIA drivers + CUDA installed.
+nvidia-smi || echo "WARNING: nvidia-smi failed — check GPU driver installation"
+
+apt-get update -y
+apt-get install -y python3-pip python3-venv git awscli
+
+mkdir -p /opt/frs
+cd /opt/frs
+
+aws s3 cp "s3://${s3_bucket}/deploy/backend.tar.gz" /opt/frs/backend.tar.gz --region "${aws_region}" || {
+  echo "WARNING: could not pull backend.tar.gz from S3 — deploy it manually with scripts/deploy_worker.sh"
+}
+if [ -f /opt/frs/backend.tar.gz ]; then
+  tar -xzf backend.tar.gz
+fi
+
+cd /opt/frs/backend || exit 0
+
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+
+# Install GPU-enabled torch matching the AMI's CUDA version first
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+pip install -r requirements-worker.txt --break-system-packages || \
+  pip install -r requirements-worker.txt
+
+# ─── Pre-download model weights so the first real job doesn't pay this cost ──
+mkdir -p /opt/frs/backend/models/weights
+
+if [ -n "${hf_token}" ]; then
+  export HUGGINGFACE_TOKEN="${hf_token}"
+  huggingface-cli login --token "${hf_token}" || true
+fi
+
+python3 - << 'PYEOF'
+import logging
+logging.basicConfig(level=logging.INFO)
+
+# Trigger InsightFace buffalo_l auto-download
+try:
+    from insightface.app import FaceAnalysis
+    app = FaceAnalysis(name="buffalo_l", providers=["CPUExecutionProvider"])
+    app.prepare(ctx_id=-1, det_size=(640, 640))
+    print("InsightFace buffalo_l ready")
+except Exception as e:
+    print(f"InsightFace pre-download failed (non-fatal): {e}")
+
+# Trigger SD inpainting model download/cache
+try:
+    from diffusers import StableDiffusionInpaintPipeline
+    StableDiffusionInpaintPipeline.from_pretrained(
+        "stabilityai/stable-diffusion-2-inpainting"
+    )
+    print("Stable Diffusion inpainting weights cached")
+except Exception as e:
+    print(f"SD pre-download failed (non-fatal): {e}")
+PYEOF
+
+# GFPGAN / inswapper weights via the existing download script
+python3 scripts/download_models.py || echo "Some optional weights failed to download — fallbacks will be used"
+
+# ─── Environment ────────────────────────────────────────────────────────────
+cat > /opt/frs/backend/.env << EOF
+AWS_REGION=${aws_region}
+S3_BUCKET=${s3_bucket}
+JOBS_TABLE=${jobs_table}
+USE_GPU=true
+EOF
+
+# ─── systemd service ────────────────────────────────────────────────────────
+cat > /etc/systemd/system/frs-worker.service << 'EOF'
+[Unit]
+Description=Face Reconstruction Studio - GPU Worker API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/frs/backend
+EnvironmentFile=/opt/frs/backend/.env
+ExecStart=/opt/frs/backend/venv/bin/uvicorn app.worker_main:app --host 0.0.0.0 --port 8001
+Restart=always
+RestartSec=5
+# Give the model-loading startup hook time to finish before systemd considers it failed
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable frs-worker
+systemctl restart frs-worker
+
+echo "=== GPU worker bootstrap complete ==="

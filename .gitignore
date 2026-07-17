@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Backend model weights (large — downloaded by user-data on the GPU instance)
+backend/models/weights/*.pth
+backend/models/weights/*.onnx
+!backend/models/weights/.gitkeep
+
+# Backend env files
+backend/.env
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+
+# Terraform
+infra/.terraform/
+infra/.terraform.lock.hcl
+infra/terraform.tfvars
+infra/*.tfstate
+infra/*.tfstate.*
+infra/modules/lambda/build/
+
+# OS
+.DS_Store

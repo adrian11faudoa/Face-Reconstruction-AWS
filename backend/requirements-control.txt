@@ -1,0 +1,11 @@
+# ─── Control API Requirements ─────────────────────────────────────────────
+# Installed on the always-on, lightweight control instance (t3.micro/t4g.micro).
+# No GPU/AI dependencies — this process never runs inference.
+# Install: pip install -r requirements-control.txt --break-system-packages
+
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.5.0
+httpx>=0.26.0
+python-multipart>=0.0.6
+boto3>=1.34.0

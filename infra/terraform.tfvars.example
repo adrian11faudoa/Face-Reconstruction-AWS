@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars and fill in your own values.
+# NEVER commit terraform.tfvars (it contains secrets) — it's already gitignored.
+
+aws_region   = "us-east-1"
+project_name = "frs"
+
+ssh_key_name = "my-ec2-keypair"     # an EC2 key pair you already created in this region
+my_ip_cidr   = "203.0.113.5/32"     # your current public IP, for SSH + control API access
+
+gpu_instance_type     = "g4dn.xlarge"
+control_instance_type = "t3.micro"
+
+api_key  = "generate-a-long-random-string-here"
+hf_token = "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"  # https://huggingface.co/settings/tokens
+
+idle_minutes             = 15
+shutdown_check_schedule  = "rate(5 minutes)"

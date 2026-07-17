@@ -1,0 +1,64 @@
+#!/bin/bash
+set -euo pipefail
+exec > /var/log/user-data.log 2>&1
+
+echo "=== Control instance bootstrap starting ==="
+
+apt-get update -y
+apt-get install -y python3-pip python3-venv git
+
+# ─── App code ──────────────────────────────────────────────────────────────
+# In a real deploy, replace this with `git clone` of your repo, or have
+# Terraform/CI push a tarball via `aws s3 cp`. For now we pull from S3
+# where you've uploaded the backend/ folder as backend.tar.gz beforehand.
+
+mkdir -p /opt/frs
+cd /opt/frs
+
+aws s3 cp "s3://${s3_bucket}/deploy/backend.tar.gz" /opt/frs/backend.tar.gz --region "${aws_region}" || {
+  echo "WARNING: could not pull backend.tar.gz from S3 — deploy it manually with scripts/deploy_control.sh"
+}
+if [ -f /opt/frs/backend.tar.gz ]; then
+  tar -xzf backend.tar.gz
+fi
+
+cd /opt/frs/backend || exit 0
+
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements-control.txt
+
+# ─── Environment ────────────────────────────────────────────────────────────
+cat > /opt/frs/backend/.env << EOF
+AWS_REGION=${aws_region}
+S3_BUCKET=${s3_bucket}
+JOBS_TABLE=${jobs_table}
+API_KEY=${api_key}
+GPU_INSTANCE_ID=${gpu_instance_id}
+WORKER_PORT=8001
+EOF
+
+# ─── systemd service ────────────────────────────────────────────────────────
+cat > /etc/systemd/system/frs-control.service << 'EOF'
+[Unit]
+Description=Face Reconstruction Studio - Control API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/frs/backend
+EnvironmentFile=/opt/frs/backend/.env
+ExecStart=/opt/frs/backend/venv/bin/uvicorn app.control_main:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable frs-control
+systemctl restart frs-control
+
+echo "=== Control instance bootstrap complete ==="

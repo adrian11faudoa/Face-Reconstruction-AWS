@@ -1,0 +1,581 @@
+/* ─── Face Reconstruction Studio — Web Edition — Dark Theme ──────────── */
+
+* {
+  box-sizing: border-box;
+  font-family: "Inter", "Segoe UI", -apple-system, sans-serif;
+  font-size: 13px;
+  color: #d0d0d8;
+}
+
+body {
+  background-color: #0d0d12;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+input[type="number"], select {
+  font-family: inherit;
+}
+
+/* ─── App Shell ───────────────────────────────────────────────────────── */
+
+.app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 8px;
+  gap: 8px;
+}
+
+.app-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 8px;
+}
+
+.app-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f0f0f8;
+}
+
+.app-subtitle {
+  font-size: 11px;
+  color: #00d4ff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.app-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 220px 1fr 1fr 260px;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 1100px) {
+  .app-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: min-content;
+    overflow-y: auto;
+  }
+}
+
+.status-bar {
+  background-color: #0a0a10;
+  border-top: 1px solid #1a1a28;
+  color: #55556a;
+  font-size: 11px;
+  padding: 6px 10px;
+}
+
+.error-banner {
+  background-color: #2a0a0a;
+  border: 1px solid #550000;
+  border-radius: 6px;
+  color: #ff8888;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.error-dismiss {
+  background: none;
+  border: none;
+  color: #ff8888;
+  font-weight: bold;
+}
+
+/* ─── Panels ──────────────────────────────────────────────────────────── */
+
+.panel {
+  background-color: #12121a;
+  border: 1px solid #1e1e2e;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.panel-header {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f0f0f8;
+  letter-spacing: 0.3px;
+}
+
+.panel-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-subtitle {
+  font-size: 11px;
+  color: #666680;
+  margin-bottom: 4px;
+}
+
+/* ─── Drop Zones ──────────────────────────────────────────────────────── */
+
+.drop-zone {
+  border: 2px dashed #2a2a3a;
+  border-radius: 10px;
+  background-color: #181820;
+  color: #55556a;
+  font-size: 13px;
+  padding: 24px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.drop-zone-active {
+  border-color: #00d4ff;
+  background-color: #001824;
+  color: #00d4ff;
+}
+
+.drop-zone-hidden {
+  display: none;
+}
+
+/* ─── Thumbnails ──────────────────────────────────────────────────────── */
+
+.thumbnail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.thumbnail-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #181820;
+  border: 1px solid #2a2a3a;
+  border-radius: 8px;
+  padding: 6px;
+}
+
+.thumbnail-image {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.thumbnail-label {
+  font-size: 11px;
+  color: #888898;
+  flex: 1;
+}
+
+.thumbnail-remove {
+  background-color: #2a0a0a;
+  border: 1px solid #550000;
+  border-radius: 9px;
+  color: #ff4444;
+  font-size: 10px;
+  font-weight: bold;
+  width: 18px;
+  height: 18px;
+  line-height: 1;
+}
+
+.thumbnail-remove:hover {
+  background-color: #550000;
+  color: white;
+}
+
+/* ─── Image Views ─────────────────────────────────────────────────────── */
+
+.image-view {
+  flex: 1;
+  background-color: #090910;
+  border: 1px solid #1e1e2e;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  min-height: 200px;
+}
+
+.contained-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* ─── Buttons ─────────────────────────────────────────────────────────── */
+
+.btn {
+  background-color: #1e1e2e;
+  border: 1px solid #2e2e44;
+  border-radius: 7px;
+  color: #c0c0d0;
+  padding: 7px 14px;
+  font-weight: 500;
+}
+
+.btn:hover:not(:disabled) {
+  background-color: #252538;
+  border-color: #3e3e5e;
+  color: #f0f0f8;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-action {
+  background-color: #00243a;
+  border: 1px solid #00d4ff66;
+  color: #00d4ff;
+  font-weight: 600;
+}
+
+.btn-action:hover:not(:disabled) {
+  background-color: #003450;
+  border-color: #00d4ff;
+  color: #40e8ff;
+}
+
+.btn-run {
+  background: linear-gradient(135deg, #0050a0, #0088cc);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 12px;
+  letter-spacing: 0.5px;
+}
+
+.btn-run:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0060b8, #00aaee);
+}
+
+.btn-danger {
+  background-color: #2a0a0a;
+  border: 1px solid #550000;
+  color: #ff6666;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #3a0f0f;
+  border-color: #aa0000;
+}
+
+.btn-secondary {
+  background-color: #16161e;
+  border: 1px solid #25253a;
+  color: #8888aa;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+/* ─── Mode Buttons ────────────────────────────────────────────────────── */
+
+.mode-button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background-color: #14141e;
+  border: 1px solid #22223a;
+  border-radius: 8px;
+  color: #8888aa;
+  padding: 8px 12px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.mode-button:hover:not(:disabled) {
+  background-color: #1a1a2a;
+  border-color: #33336a;
+  color: #aaaacc;
+}
+
+.mode-button-active {
+  background-color: #001830;
+  border: 1.5px solid #00d4ff99;
+  color: #00d4ff;
+}
+
+.mode-button-desc {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+/* ─── Controls ────────────────────────────────────────────────────────── */
+
+.control-group {
+  border: 1px solid #1e1e30;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.control-group-title {
+  color: #5a5a7a;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.slider-label {
+  width: 120px;
+  font-size: 12px;
+  color: #9090a8;
+  flex-shrink: 0;
+}
+
+.control-slider {
+  flex: 1;
+  accent-color: #00d4ff;
+}
+
+.slider-value {
+  width: 36px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: #00d4ff;
+}
+
+.split-slider {
+  width: 100%;
+  accent-color: #00d4ff;
+}
+
+.spin-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.spin-row input {
+  width: 90px;
+  background-color: #1a1a28;
+  border: 1px solid #2a2a3a;
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: #c0c0d0;
+}
+
+/* ─── Progress ────────────────────────────────────────────────────────── */
+
+.progress-block {
+  margin: 8px 0;
+}
+
+.progress-bar-track {
+  height: 6px;
+  background-color: #1a1a28;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #005599, #00d4ff);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+/* ─── Comparison View ─────────────────────────────────────────────────── */
+
+.comparison-view {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+  background-color: #090910;
+  border: 1px solid #1e1e2e;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.comparison-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #444;
+}
+
+.comparison-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.comparison-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.comparison-label {
+  position: absolute;
+  top: 8px;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+.comparison-label-left { left: 8px; }
+.comparison-label-right { right: 8px; }
+
+.comparison-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: #00d4ff;
+  transform: translateX(-1px);
+}
+
+.comparison-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  background-color: #00d4ff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0a0a0f;
+  font-size: 12px;
+}
+
+/* ─── Metrics ─────────────────────────────────────────────────────────── */
+
+.metrics-frame {
+  display: flex;
+  justify-content: space-around;
+  background-color: #0e0e16;
+  border: 1px solid #1e1e30;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.metric-col {
+  text-align: center;
+}
+
+.metric-value {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.metric-name {
+  font-size: 10px;
+  color: #5a5a7a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ─── Status Label ────────────────────────────────────────────────────── */
+
+.status-label {
+  color: #55556a;
+  font-size: 11px;
+}
+
+/* ─── Modal ───────────────────────────────────────────────────────────── */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-dialog {
+  background-color: #14141e;
+  border: 1px solid #2a2a3a;
+  border-radius: 10px;
+  padding: 20px;
+  width: 340px;
+}
+
+.modal-dialog h3 {
+  margin: 0 0 14px 0;
+  color: #f0f0f8;
+}
+
+.modal-label {
+  display: block;
+  font-size: 12px;
+  color: #9090a8;
+  margin: 10px 0 4px 0;
+}
+
+.modal-select {
+  width: 100%;
+  background-color: #1a1a28;
+  border: 1px solid #2a2a3a;
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: #c0c0d0;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* ─── Scrollbars ──────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #12121a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2e2e44;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00d4ff55;
+}
